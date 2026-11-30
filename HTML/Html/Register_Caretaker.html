@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register Caretaker | Tenant Management</title>
+
+    <link rel="stylesheet" href="/HTML/Html/Register_Caretaker.css">
+
+    <script src="/HTML/JS/caretaker-registration.js" defer></script>
+</head>
+
+<body>
+
+<header class="page-header">
+    <a href="Landlord_Dashboard.html" class="brand">
+        <span class="brand-icon">T</span>
+        <span>Tenant Management</span>
+    </a>
+
+    <a href="Landlord_Dashboard.html" class="back-link">
+        ← Back to Dashboard
+    </a>
+</header>
+
+<main class="page-container">
+
+    <section class="form-card">
+
+        <div class="form-heading">
+            <div class="form-icon">♙</div>
+
+            <p class="eyebrow">LANDLORD PORTAL</p>
+
+            <h1>Register Caretaker</h1>
+
+            <p class="description">
+                Create a caretaker account by providing their
+                personal details and login credentials.
+            </p>
+        </div>
+
+        <form id="caretakerForm" novalidate>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="caretakerFirstName">
+                        First Name <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="caretakerFirstName"
+                        name="firstName"
+                        placeholder="Enter first name"
+                        minlength="2"
+                        maxlength="50"
+                        autocomplete="given-name"
+                        required>
+
+                    <small class="field-error" id="firstNameError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="caretakerLastName">
+                        Last Name <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="caretakerLastName"
+                        name="lastName"
+                        placeholder="Enter last name"
+                        minlength="2"
+                        maxlength="50"
+                        autocomplete="family-name"
+                        required>
+
+                    <small class="field-error" id="lastNameError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="caretakerEmail">
+                        Email Address <span>*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="caretakerEmail"
+                        name="email"
+                        placeholder="caretaker@example.com"
+                        maxlength="150"
+                        autocomplete="email"
+                        required>
+
+                    <small class="field-error" id="caretakerEmailError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="caretakerPhoneNumber">
+                        Phone Number <span>*</span>
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="caretakerPhoneNumber"
+                        name="phoneNumber"
+                        placeholder="e.g. 0712345678"
+                        maxlength="20"
+                        autocomplete="tel"
+                        required>
+
+                    <small class="field-error" id="phoneNumberError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="caretakerIdNumber">
+                        National ID Number <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="caretakerIdNumber"
+                        name="idNumber"
+                        placeholder="Enter national ID number"
+                        minlength="5"
+                        maxlength="25"
+                        required>
+
+                    <small class="field-error" id="idNumberError"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="caretakerPassword">
+                        Password <span>*</span>
+                    </label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="caretakerPassword"
+                            name="password"
+                            placeholder="Create a strong password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+
+                        <button
+                            type="button"
+                            id="toggleCaretakerPassword"
+                            class="password-toggle"
+                            aria-label="Show password">
+                            Show
+                        </button>
+                    </div>
+
+                    <small class="field-error" id="passwordError"></small>
+                </div>
+
+            </div>
+
+            <div
+                id="caretakerFormMessage"
+                class="form-message"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <div class="form-actions">
+
+                <button
+                    type="reset"
+                    id="resetCaretakerForm"
+                    class="secondary-button">
+                    Clear Form
+                </button>
+
+                <button
+                    type="submit"
+                    id="registerCaretakerButton"
+                    class="primary-button">
+                    Register Caretaker
+                </button>
+
+            </div>
+
+            <p class="required-note">
+                <span>*</span> Required fields
+            </p>
+
+        </form>
+
+    </section>
+
+    <footer class="page-footer">
+        © <span id="currentYear"></span> Tenant Management
+    </footer>
+
+</main>
+
+<script>
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>

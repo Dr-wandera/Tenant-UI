@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/HTML/CSS/registration.css">
+    <script src="/HTML/JS/registration.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<!-- LEFT: image slideshow -->
+<aside class="hero" aria-hidden="true">
+    <div class="slides">
+        <div class="slide slide-1"></div>
+        <div class="slide slide-2"></div>
+        <div class="slide slide-3"></div>
+    </div>
+    <p class="hero-text">Simple, secure<br>tenant management Hub</p>
+</aside>
+
+    <!-- RIGHT: form panel -->
+    <main class="registration-container">
+
+        <div class="brand">TENANT <span>HUB</span></div>
+
+        <h1 class="heading">Create account</h1>
+        <p class="subtitle">Enter your details to create an account.</p>
+
+        <section class="card">
+            <form id="registrationForm" novalidate>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="firstName">First name</label>
+                        <input id="firstName" name="firstName" type="text"
+                               placeholder="Enter your first name" autocomplete="given-name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lastName">Last name</label>
+                        <input id="lastName" name="lastName" type="text"
+                               placeholder="Enter your last name" autocomplete="family-name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email"
+                           placeholder="you@example.com" autocomplete="email" required>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone number</label>
+                        <input id="phoneNumber" name="phoneNumber" type="tel"
+                               placeholder="e.g. 0712345678" autocomplete="tel" required
+                                minlength="10"required
+                            title="Phone number must be at least 10 characters long">
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="idNumber">National ID number</label>
+                        <input id="idNumber" name="idNumber" type="text"
+                               placeholder="Enter your ID number" required
+                                minlength="8" autocomplete="new-password" required>
+>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Account type</label>
+                    <select id="role" name="role" required>
+                        <option value="LANDLORD" selected>Landlord</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input id="password" name="password" type="password"
+                               placeholder="Create a strong password"
+                               minlength="8" autocomplete="new-password" required>
+                        <button type="button" id="togglePassword" aria-label="Show or hide password">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitButton" class="submit-button">
+                    Create account
+                </button>
+
+                <p id="formMessage" class="message" role="status"></p>
+            </form>
+        </section>
+
+        <p class="login-link">
+            Already have an account? <a href="login.html">Log in</a>
+        </p>
+    </main>
+</div>
+</body>
+</html>

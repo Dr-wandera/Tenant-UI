@@ -1,0 +1,283 @@
+:root {
+    --navy: #04245f;
+    --navy-dark: #031a45;
+    --text: #1a1a24;
+    --muted: #6b7280;
+    --border: #d4d7de;
+    --panel-bg: #f3f3f8;
+    --error: #c62828;
+    --success: #1b7f3b;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--panel-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Split layout ---------- */
+.page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+/* ---------- Left image panel ---------- */
+.hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 3rem 8rem;
+    background:
+        linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.05) 60%),
+        url("https://upload.wikimedia.org/wikipedia/commons/0/0e/Jain_University_Hostel_Building.png") center / cover no-repeat,
+        linear-gradient(135deg, #0a3a8c, #04245f);
+}
+
+.hero-text {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Right form panel ---------- */
+.registration-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    background: var(--panel-bg);
+}
+
+.brand {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--navy);
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+}
+
+.brand span {
+    color: #c9971c; /* gold accent, like the crest in the reference */
+}
+
+.heading {
+    margin: 0;
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 700;
+    color: var(--navy);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.subtitle {
+    margin: 0.5rem 0 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+}
+
+/* ---------- Card ---------- */
+.card {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 6px;
+    padding: 2rem 2.25rem;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+    min-width: 0; /* lets grid children shrink instead of overflowing */
+}
+
+label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+input,
+select {
+    width: 100%;
+    height: 40px;
+    padding: 0 0.75rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+}
+
+input::placeholder {
+    color: #9aa0ab;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--navy);
+    outline-offset: 1px;
+    border-color: var(--navy);
+}
+
+/* ---------- Password field ---------- */
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 4.2rem;
+}
+
+#togglePassword {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    padding: 0 0.85rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+#togglePassword:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: -2px;
+}
+
+/* ---------- Submit ---------- */
+.submit-button {
+    display: block;
+    width: 100%;
+    height: 42px;
+    margin-top: 0.5rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--navy);
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.submit-button:hover {
+    background: var(--navy-dark);
+}
+
+.submit-button:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---------- Messages ---------- */
+.message {
+    min-height: 1.25rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.message.error {
+    color: var(--error);
+}
+
+.message.success {
+    color: var(--success);
+}
+
+/* ---------- Login link ---------- */
+.login-link {
+    margin: 1.25rem 0 0;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.login-link a {
+    font-weight: 700;
+    color: var(--navy);
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Tablet & mobile ---------- */
+@media (max-width: 900px) {
+    .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    /* image becomes a banner above the form */
+    .hero {
+        min-height: 200px;
+        padding: 0 1.5rem 1.5rem;
+    }
+
+    .registration-container {
+        justify-content: flex-start;
+        padding: 1.75rem 1rem 2.5rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .hero {
+        min-height: 150px;
+    }
+
+    .card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    /* stack paired fields on small phones */
+    .row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+    
+}

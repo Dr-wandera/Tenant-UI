@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- same stylesheet as the registration page -->
+    <link rel="stylesheet" href="/HTML/CSS/registration.css">
+    <script src="/HTML/JS/login.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+    <!-- LEFT: image slideshow -->
+    <aside class="hero" aria-hidden="true">
+        <div class="slides">
+            <div class="slide slide-1"></div>
+            <div class="slide slide-2"></div>
+            <div class="slide slide-3"></div>
+        </div>
+        <p class="hero-text">Simple, secure<br>tenant Hub</p>
+    </aside>
+
+    <!-- RIGHT: form panel -->
+    <main class="registration-container">
+
+        <div class="brand">TENANT <span>HUB</span></div>
+
+        <h1 class="heading">Welcome back</h1>
+        <p class="subtitle">Log in to your account to continue.</p>
+
+        <section class="card">
+            <form id="loginForm" novalidate>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email"
+                           placeholder="you@example.com" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input id="password" name="password" type="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password" required>
+                        <button type="button" id="togglePassword" aria-label="Show or hide password">Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitButton" class="submit-button">
+                    Log in
+                </button>
+
+                <p id="formMessage" class="message" role="status"></p>
+            </form>
+        </section>
+
+        <p class="login-link">
+            Don't have an account? <a href="registration.html">Create account</a>
+        </p>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landlord dashboard</title>
+  <link rel="stylesheet" href="/HTML/CSS/dashboard.css">
+  <script src="/HTML/JS/Landlord_Dashboard.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer">
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+  </button>
+  <span class="brand">Landlord</span>
+  <div class="who"><span>Signed in as landlord</span><div class="avatar" aria-hidden="true">L</div></div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Main menu">
+  <div class="drawer-head">
+    <strong>Menu</strong>
+    <button class="close-btn" id="closeBtn" aria-label="Close menu">&times;</button>
+  </div>
+  <nav>
+    <a href="dashboard.html#home" data-nav="home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg> Home</a>
+    <a href="hostelpanel.html" data-nav="">
+      <svg viewBox="0 0 24 24"><path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/></svg> Hostel</a>
+    <a href="caretakerpanel.html" data-nav="caretaker">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> Caretaker</a>
+    <a href="paymentpanel.html" data-nav="payments">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 11h20M6 15h4"/></svg> Payments</a>
+    <a href="dashboard.html#settings" data-nav="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Settings</a>
+  </nav>
+</aside>
+
+<main>
+
+  <!-- HOME -->
+  <section class="panel active" id="home">
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Welcome back.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

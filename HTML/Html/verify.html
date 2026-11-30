@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/HTML/CSS/registration.css">
+    <style>
+        /* larger, spaced-out code entry */
+        #otpCode {
+            height: 48px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5em;
+            text-align: center;
+        }
+
+        #otpCode::placeholder {
+            letter-spacing: normal;
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        /* resend block, shown only after a code expires */
+        .resend-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            text-align: center;
+            background: #fff5f5;
+            border: 1px solid #f3c7c7;
+            border-radius: 4px;
+        }
+
+        .resend-box[hidden] {
+            display: none;
+        }
+
+        .resend-box p {
+            margin: 0 0 0.75rem;
+            font-size: 0.85rem;
+            color: var(--error);
+        }
+
+        .resend-button {
+            width: 100%;
+            height: 40px;
+            font: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--navy);
+            background: #fff;
+            border: 2px solid var(--navy);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .resend-button:hover:not(:disabled) {
+            color: #fff;
+            background: var(--navy);
+        }
+
+        .resend-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+    <script src="/HTML/JS/verify.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+    <!-- LEFT: image slideshow -->
+    <aside class="hero" aria-hidden="true">
+        <div class="slides">
+            <div class="slide slide-1"></div>
+            <div class="slide slide-2"></div>
+            <div class="slide slide-3"></div>
+        </div>
+        <p class="hero-text">Simple, secure<br>tenant management</p>
+    </aside>
+
+    <!-- RIGHT: form panel -->
+    <main class="registration-container">
+
+        <div class="brand">TENANT <span>MANAGEMENT</span></div>
+
+        <h1 class="heading">Verify your account</h1>
+        <p class="subtitle">Enter the verification code we sent to you.</p>
+
+        <section class="card">
+            <form id="verifyForm" novalidate>
+
+                <div class="form-group">
+                    <label for="otpCode">Verification code</label>
+                    <input id="otpCode" name="otpCode" type="text"
+                           inputmode="numeric" autocomplete="one-time-code"
+                           maxlength="6" placeholder="Enter code" required>
+                </div>
+
+                <button type="submit" id="submitButton" class="submit-button">
+                    Verify account
+                </button>
+
+                <p id="formMessage" class="message" role="status"></p>
+            </form>
+
+            <!-- shown when the code has expired -->
+            <div id="resendBox" class="resend-box" hidden>
+                <p>Your verification code has expired.</p>
+                <button type="button" id="resendButton" class="resend-button">
+                    Request a new code
+                </button>
+            </div>
+        </section>
+
+        <p class="login-link">
+            Already verified? <a href="login.html">Log in</a>
+        </p>
+    </main>
+</div>
+</body>
+</html>

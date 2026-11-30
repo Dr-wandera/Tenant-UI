@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hostels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/HTML/CSS/home.css">
+</head>
+<body>
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">TENANT<span> HUB</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
+    <nav class="nav" id="nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="about.html">About</a>
+      <a href="how-it-works.html">How it Works</a>
+      <a href="contacts.html">Contacts</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="intro">
+    <h1>Available Hostels</h1>
+    <p>Browse all hostels and find the right place to stay.</p>
+  </section>
+
+  <div class="filters">
+    <input type="search" id="search" placeholder="Search by name or address">
+    <select id="locationFilter">
+      <option value="">All locations</option>
+      <option value="TUTTI">Tutti</option>
+      <option value="NAMALOKO">Namaloko</option>
+      <option value="PASISI">Pasisi</option>
+      <option value="MAKUTANO">Makutano</option>
+      <option value="KIBABII_ZONE">Kibabii Zone</option>
+      <option value="DIPLOMA_AREA">Diploma Area</option>
+      <option value="KIBABII_SEWAGE">Kibabii Sewage</option>
+    </select>
+  </div>
+
+  <div id="status" class="status" role="status"></div>
+  <section id="hostelGrid" class="grid"></section>
+</main>
+
+<script src="/HTML/JS/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hostels | Landlord panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/HTML/CSS/hostelpanel.css">
+<script src="/HTML/JS/hostelpanel.js" defer ></script>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+  <span class="brand">Landlord panel</span>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer" aria-label="Main menu">
+  <h2>Menu</h2>
+  <a href="dashboard.html">Home</a>
+  <a href="hostelpanel.html" aria-current="page">Hostel</a>
+  <a href="caretaker.html">Caretaker</a>
+  <a href="payments.html">Payments</a>
+  <a href="settings.html">Settings</a>
+</nav>
+
+<main>
+  <div class="head">
+    <h1>Hostels</h1>
+    <div class="actions">
+      <button class="btn" type="button" id="addHostelBtn">Add hostel</button>
+      <a class="btn secondary" href="addroom.html">Add room</a>
+    </div>
+  </div>
+
+  <section id="hostel-list" aria-live="polite">
+    <div class="empty" id="emptyState">
+      <h2>No hostels yet</h2>
+      <p>Add your first hostel to start adding rooms and tracking rent.</p>
+      <div class="actions"><button class="btn" type="button" id="addHostelEmpty">Add hostel</button></div>
+    </div>
+  </section>
+</main>
+
+<!-- Add hostel popup -->
+<dialog id="hostelDialog" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <h2 id="dlgTitle">Add hostel</h2>
+    <button class="x" type="button" id="closeDlg" aria-label="Close">&times;</button>
+  </div>
+  <form id="hostelForm" novalidate>
+    <div class="field">
+      <label for="hostelName">Hostel name</label>
+      <input id="hostelName" name="hostelName" type="text" required maxlength="120">
+      <span class="err"></span>
+    </div>
+    <div class="field">
+      <label for="hostelImage">Hostel image</label>
+      <input id="hostelImage" name="hostelImage" type="file" accept="image/*" required>
+      <span class="err"></span>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="address">Address</label>
+        <input id="address" name="address" type="text" required maxlength="200">
+        <span class="err"></span>
+      </div>
+      <div class="field">
+        <label for="location">Location</label>
+        <select id="location" name="location" required>
+          <option value="">Select location</option>
+          <option value="TUTTI">Tutti</option>
+          <option value="NAMALOKO">Namaloko</option>
+          <option value="PASISI">Pasisi</option>
+          <option value="MAKUTANO">Makutano</option>
+          <option value="KIBABII_ZONE">Kibabii zone</option>
+          <option value="DIPLOMA_AREA">Diploma area</option>
+          <option value="KIBABII_SEWAGE">Kibabii sewage</option>
+        </select>
+        <span class="err"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="hostelDescription">Description</label>
+      <textarea id="hostelDescription" name="hostelDescription" required maxlength="1000"></textarea>
+      <span class="err"></span>
+    </div>
+    <div class="field">
+      <label for="paymentDetails">Payment details</label>
+      <textarea id="paymentDetails" name="paymentDetails" required maxlength="500" placeholder="Paybill, till or bank account tenants should pay to"></textarea>
+      <span class="err"></span>
+    </div>
+    <div class="row">
+
+      <div class="field">
+        <label for="idNumber">ID number</label>
+        <input id="idNumber" name="idNumber" type="text" required maxlength="30" autocomplete="off">
+        <span class="err"></span>
+      </div>
+    </div>
+    <p class="form-msg" id="formMsg" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button class="btn secondary" type="button" id="cancelDlg">Cancel</button>
+      <button class="btn" type="submit" id="saveBtn">Save hostel</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
