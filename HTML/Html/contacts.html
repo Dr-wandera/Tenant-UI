@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/HTML/CSS/home.css">
+</head>
+<body>
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">TENANT<span> HUB</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">&#9776;</button>
+    <nav class="nav" id="nav">
+      <a href="/HTML//Html/home.html">Home</a>
+      <a href="/HTML//Html/about.html">About</a>
+      <a href="/HTML//Html/how_it_work.html">How it Works</a>
+      <a href="/HTML/Html/contacts.html" class="active">Contacts</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Banner -->
+  <section class="about-hero">
+    <div class="container">
+      <h1>Contact Us</h1>
+      <p>Have a question or need help? Get in touch and we will respond as soon as we can.</p>
+    </div>
+  </section>
+
+  <!-- Contact details -->
+  <section class="container about-section">
+    <div class="about-grid">
+      <article class="about-card contact-card">
+        <div class="about-icon">&#9993;</div>
+        <h3>Email</h3>
+        <p><a href="mailto:wanderafaustineouma@gmail.com">wanderafaustineouma@gmail.com</a></p>
+      </article>
+
+      <article class="about-card contact-card">
+        <div class="about-icon">&#128222;</div>
+        <h3>Phone</h3>
+        <p><a href="tel:0708646140">0708 646 140</a></p>
+      </article>
+
+      <article class="about-card contact-card">
+        <div class="about-icon">&#128187;</div>
+        <h3>Developed by</h3>
+        <p>Faustine Wandera CTC</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Message form (opens the visitor's email app) -->
+  <section class="container about-section">
+    <h2 class="center">Send us a message</h2>
+    <form id="contactForm" class="contact-form" novalidate>
+      <div class="contact-row">
+        <input type="text" id="cName" placeholder="Your name" required>
+        <input type="email" id="cEmail" placeholder="Your email" required>
+      </div>
+      <input type="text" id="cSubject" placeholder="Subject" required>
+      <textarea id="cMessage" rows="6" placeholder="Your message" required></textarea>
+      <button type="submit" class="btn contact-submit">Send Message</button>
+      <p id="cNote" class="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>About Us</h4>
+      <p>Tenant Hub is a simple platform that helps students and tenants find, view and book hostel rooms, and helps landlords manage their hostels with ease.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Important Links</h4>
+      <ul>
+        <li><a href="/HTML//Html/about.html">About Us</a></li>
+        <li><a href="/HTML//Html/contacts.html">Contact Us</a></li>
+        <li><a href="/HTML//Html/how_it_work.html">How it Works</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Featured Services</h4>
+      <ul>
+        <li><a href="/HTML//Html/home.html">Hostels</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('navToggle')?.addEventListener('click', () =>
+    document.getElementById('nav')?.classList.toggle('open'));
+
+  // Opens the visitor's email app with the message filled in, addressed to you.
+  const TO_EMAIL = 'wanderafaustineouma@gmail.com';
+
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const subject = document.getElementById('cSubject').value.trim();
+    const message = document.getElementById('cMessage').value.trim();
+    const note = document.getElementById('cNote');
+
+    if (!name || !email || !subject || !message){
+      note.className = 'status error';
+      note.textContent = 'Please fill in all the fields.';
+      return;
+    }
+
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    window.location.href =
+      `mailto:${TO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    note.className = 'status';
+    note.textContent = 'Your email app should open. Press send there to finish.';
+  });
+
+  
+</script>
+
+</body>
+</html>
