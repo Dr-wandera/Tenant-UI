@@ -3,6 +3,11 @@ const PAGE_SIZE = 100;
 
 const IMAGE_BASE_URL = "https://YOUR-BUCKET.s3.YOUR-REGION.amazonaws.com/";
 
+// NEW: booking endpoint. The room id is added to the end of this URL.
+// Result: http://localhost:8085/api/v1/booking/5  (5 = room id)
+const BOOKING_URL = "http://localhost:8085/api/v1/booking/room";
+const LOGIN_PAGE = "/HTML/Html/login.html";   // NEW: adjust to where your login page is
+
 // Hostel id comes from the URL: rooms.html?hostelId=1
 const params = new URLSearchParams(window.location.search);
 const hostelId = params.get('hostelId') || params.get('id');
@@ -57,8 +62,8 @@ function render(list){
           <span class="room-id">${roomId !== undefined ? 'Room ID: ' + escapeHtml(roomId) : ''}</span>
           <span class="pill ${hasPhoto ? 'pill-available' : 'pill-processing'}">${hasPhoto ? 'Photo available' : 'No photo'}</span>
         </div>
-        ${available
-          ? `<a class="room-btn" href="book-room.html?hostelId=${encodeURIComponent(hostelId)}&room=${encodeURIComponent(r.roomNumber)}">Book Room</a>`
+        ${available && roomId !== undefined
+          ? `<button type="button" class="room-btn book-btn" data-room-id="${escapeHtml(roomId)}">Book Room</button>`
           : ''}
       </div>`;
     card.querySelector('img').onerror = e => { e.target.onerror = null; e.target.src = PLACEHOLDER; };
@@ -96,6 +101,61 @@ async function fetchAllRooms(){
   }
   return all;
 }
+
+// NEW: pop-up message at the bottom-left corner
+function showToast(text, type = 'success', ms = 6000){
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  toast.setAttribute('role', 'status');
+  toast.textContent = text;
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('show'));
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, ms);
+}
+
+// NEW: Book Room click -> takes the room id and adds it to the booking URL
+grid.addEventListener('click', async e => {
+  const btn = e.target.closest('.book-btn');
+  if (!btn) return;
+
+  const roomId = btn.dataset.roomId;
+  const token = localStorage.getItem('token');
+
+  // Not logged in -> open the login page, then come back to this room page
+  if (!token){
+    location.href = `${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname + location.search)}`;
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Booking...';
+
+  try{
+    // The room id goes at the end of the URL: .../booking/{roomId}
+    const res = await fetch(`${BOOKING_URL}/${encodeURIComponent(roomId)}`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    if (res.status === 401 || res.status === 403){       // token expired or rejected
+      localStorage.removeItem('token');
+      location.href = `${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname + location.search)}`;
+      return;
+    }
+    if (!res.ok) throw new Error(res.status);
+
+    showToast('Room booked successfully. Please wait for an email.');
+    loadRooms();                                          // refresh the room statuses
+  }catch(err){
+    console.error('Booking failed:', err);
+    showToast('Could not complete the booking. Please try again.', 'error');
+    btn.disabled = false;
+    btn.textContent = 'Book Room';
+  }
+});
 
 async function loadRooms(){
   if (!hostelId){

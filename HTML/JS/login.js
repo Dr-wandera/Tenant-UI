@@ -115,7 +115,7 @@ form.addEventListener("submit", async (event) => {
             showMessage("Login successful. Redirecting...", "success");
             // NEW: go back to the room page if the user came from there,
             // otherwise the dashboard as before
-            window.location.href = returnUrl || "user_dashboard.html";
+            window.location.href = returnUrl || "/HTML/Html/home.html";
 
         } else if (role === "ROLE_LANDLORD") {
             localStorage.setItem("token", token);

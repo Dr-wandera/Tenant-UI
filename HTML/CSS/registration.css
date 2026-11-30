@@ -1,10 +1,12 @@
 :root {
-    --navy: #04245f;
-    --navy-dark: #031a45;
-    --text: #1a1a24;
-    --muted: #6b7280;
+    --green: #1b4d36;
+    --green-dark: #123524;
+    --gold: #c9972b;
+    --gold-light: #f3c94a;
+    --text: #111827;
+    --muted: #374151;
     --border: #d4d7de;
-    --panel-bg: #f3f3f8;
+    --panel-bg: #ffffff;
     --error: #c62828;
     --success: #1b7f3b;
 }
@@ -44,7 +46,7 @@ body {
     background:
         linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.05) 60%),
         url("https://upload.wikimedia.org/wikipedia/commons/0/0e/Jain_University_Hostel_Building.png") center / cover no-repeat,
-        linear-gradient(135deg, #0a3a8c, #04245f);
+        linear-gradient(135deg, #2a6b4a, #1b4d36);
 }
 
 .hero-text {
@@ -69,20 +71,20 @@ body {
 .brand {
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: var(--navy);
+    color: var(--green);
     font-size: 1.1rem;
     margin-bottom: 0.75rem;
 }
 
 .brand span {
-    color: #c9971c; /* gold accent, like the crest in the reference */
+    color: var(--gold);
 }
 
 .heading {
     margin: 0;
     font-size: clamp(1.8rem, 3vw, 2.4rem);
     font-weight: 700;
-    color: var(--navy);
+    color: var(--green);
     text-align: center;
     line-height: 1.2;
 }
@@ -91,7 +93,7 @@ body {
     margin: 0.5rem 0 1.5rem;
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--text);
+    color: var(--muted);
     text-align: center;
 }
 
@@ -100,9 +102,10 @@ body {
     width: 100%;
     max-width: 480px;
     background: #fff;
-    border-radius: 6px;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
     padding: 2rem 2.25rem;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
 }
 
 .row {
@@ -134,7 +137,7 @@ select {
     color: var(--text);
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 2px;
+    border-radius: 6px;
 }
 
 input::placeholder {
@@ -143,9 +146,9 @@ input::placeholder {
 
 input:focus,
 select:focus {
-    outline: 2px solid var(--navy);
+    outline: 2px solid var(--gold);
     outline-offset: 1px;
-    border-color: var(--navy);
+    border-color: var(--gold);
 }
 
 /* ---------- Password field ---------- */
@@ -166,14 +169,14 @@ select:focus {
     font: inherit;
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--navy);
+    color: var(--green);
     background: transparent;
     border: 0;
     cursor: pointer;
 }
 
 #togglePassword:focus-visible {
-    outline: 2px solid var(--navy);
+    outline: 2px solid var(--gold);
     outline-offset: -2px;
 }
 
@@ -186,20 +189,20 @@ select:focus {
     font: inherit;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #fff;
-    background: var(--navy);
+    color: var(--gold-light);
+    background: var(--green);
     border: 0;
-    border-radius: 2px;
+    border-radius: 6px;
     cursor: pointer;
     transition: background 0.15s ease;
 }
 
 .submit-button:hover {
-    background: var(--navy-dark);
+    background: var(--green-dark);
 }
 
 .submit-button:focus-visible {
-    outline: 2px solid var(--navy);
+    outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
 
@@ -233,11 +236,12 @@ select:focus {
 
 .login-link a {
     font-weight: 700;
-    color: var(--navy);
+    color: var(--green);
     text-decoration: none;
 }
 
 .login-link a:hover {
+    color: var(--gold);
     text-decoration: underline;
 }
 
@@ -279,5 +283,4 @@ select:focus {
     * {
         transition: none !important;
     }
-    
 }
