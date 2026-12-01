@@ -3,9 +3,7 @@
 const API_URL = "http://localhost:8085/api/v1/hostel/hostels";
 
 // Base URL where your S3 objects can be read. Must end with "/".
-// S3:         https://YOUR-BUCKET.s3.YOUR-REGION.amazonaws.com/
-// CloudFront: https://dxxxxxxxx.cloudfront.net/
-const IMAGE_BASE_URL = "https://YOUR-BUCKET.s3.YOUR-REGION.amazonaws.com/";
+const IMAGE_BASE_URL = "https://springapplicationstorage.s3.eu-north-1.amazonaws.com/";
 
 const grid = document.getElementById('hostelGrid');
 const statusEl = document.getElementById('status');
@@ -90,5 +88,8 @@ searchEl?.addEventListener('input', applyFilters);
 locationEl?.addEventListener('change', applyFilters);
 document.getElementById('navToggle')?.addEventListener('click', () =>
   document.getElementById('nav')?.classList.toggle('open'));
+
+const initialQuery = new URLSearchParams(location.search).get('q');
+if (initialQuery && searchEl) searchEl.value = initialQuery;
 
 if (grid) loadHostels();  

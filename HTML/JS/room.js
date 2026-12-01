@@ -1,7 +1,7 @@
 const ROOMS_API = "http://localhost:8085/api/v1/room/all";
 const PAGE_SIZE = 100;
 
-const IMAGE_BASE_URL = "https://YOUR-BUCKET.s3.YOUR-REGION.amazonaws.com/";
+const IMAGE_BASE_URL = "https://springapplicationstorage.s3.eu-north-1.amazonaws.com/";
 
 // NEW: booking endpoint. The room id is added to the end of this URL.
 // Result: http://localhost:8085/api/v1/booking/5  (5 = room id)
@@ -26,10 +26,30 @@ function escapeHtml(s){
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function getImageUrl(key){
-  if (!key) return PLACEHOLDER;
-  if (/^https?:\/\//i.test(key)) return key;
-  return IMAGE_BASE_URL + key.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+function getImageUrl(key) {
+
+    // Handle missing image
+    if (!key || typeof key !== "string" || !key.trim()) {
+        return PLACEHOLDER;
+    }
+
+    key = key.trim();
+
+    // If backend already returns a complete URL
+    if (/^https?:\/\//i.test(key)) {
+        return key;
+    }
+
+    // Remove leading slashes
+    key = key.replace(/^\/+/, "");
+
+    // Encode individual S3 key segments
+    const encodedKey = key
+        .split("/")
+        .map(segment => encodeURIComponent(segment))
+        .join("/");
+
+    return IMAGE_BASE_URL + encodedKey;
 }
 
 const formatMoney = n => 'Ksh ' + Number(n || 0).toLocaleString('en-KE');
