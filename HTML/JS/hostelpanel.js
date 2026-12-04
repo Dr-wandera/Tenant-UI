@@ -1,313 +1,188 @@
+// ===== Settings: CHANGE to match your backend =====
+const API_BASE = "http://localhost:8085/api/v1";
+const MY_HOSTELS_API = `${API_BASE}/hostel/my-hostels`;   // GET: hostels of the logged-in landlord
+const ADD_HOSTEL_API = `${API_BASE}/hostel/add`;          // POST: create a hostel (multipart form)
+const IMAGE_BASE_URL = "https://springapplicationstorage.s3.eu-north-1.amazonaws.com/";
+const LOGIN_PAGE = "/HTML/Html/login.html";
+const MAX_IMAGE_MB = 5;
 
-(function () {
-  'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const formatLocation = loc => String(loc || '').replace(/_/g, ' ');
 
-  var API_URL = '/api/hostels'; // change to your real endpoint
+/* ---------- Login guard: landlords only ---------- */
+function readSession(){
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+  try {
+    const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (p.exp && p.exp * 1000 < Date.now()) return null;
+    return { token, role: p.role };
+  } catch { return null; }
+}
+const session = readSession();
+if (!session || session.role !== 'ROLE_LANDLORD'){
+  localStorage.removeItem('token');
+  location.replace(`${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname)}`);
+  throw new Error('Landlord login required');
+}
+const authHeader = { 'Authorization': 'Bearer ' + session.token };
 
-  var MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB, the image is sent inside the JSON as text
+function sessionExpired(){
+  localStorage.removeItem('token');
+  location.replace(`${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname)}`);
+}
 
-  var LOCATION_LABELS = {
-    TUTTI: 'Tutti',
-    NAMALOKO: 'Namaloko',
-    PASISI: 'Pasisi',
-    MAKUTANO: 'Makutano',
-    KIBABII_ZONE: 'Kibabii zone',
-    DIPLOMA_AREA: 'Diploma area',
-    KIBABII_SEWAGE: 'Kibabii sewage'
-  };
+/* ---------- Helpers ---------- */
+function toast(text, type = 'success'){
+  const t = $('toast');
+  t.textContent = text;
+  t.className = `toast ${type} show`;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('show'), 5000);
+}
 
-  var drawer = document.getElementById('drawer');
-  var scrim = document.getElementById('scrim');
-  var menuBtn = document.getElementById('menuBtn');
-  var dialog = document.getElementById('hostelDialog');
-  var form = document.getElementById('hostelForm');
-  var formMsg = document.getElementById('formMsg');
-  var saveBtn = document.getElementById('saveBtn');
-  var list = document.getElementById('hostel-list');
+function imageUrl(key){
+  if (!key) return '';
+  if (/^https?:\/\//i.test(key)) return key;
+  return IMAGE_BASE_URL + key.replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/');
+}
 
-  /* Menu */
-  function setMenu(open) {
-    drawer.classList.toggle('open', open);
-    scrim.classList.toggle('open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
+/* ---------- Hostel list ---------- */
+async function loadHostels(){
+  const statusEl = $('status'), grid = $('hostelGrid');
+  statusEl.className = 'status';
+  statusEl.textContent = 'Loading your hostels...';
+  try {
+    const res = await fetch(MY_HOSTELS_API, { headers: authHeader });
+    if (res.status === 401 || res.status === 403) return sessionExpired();
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const hostels = Array.isArray(data) ? data : (data.content || data.data || []);
+
+    if (!hostels.length){
+      grid.innerHTML = '';
+      statusEl.textContent = 'You have no hostels yet. Choose Add hostel to create your first one.';
+      return;
+    }
+    statusEl.textContent = '';
+    grid.innerHTML = hostels.map(h => {
+      const img = imageUrl(h.hostelImage || h.hostelPhoto);
+      return `<article class="card">
+        ${img ? `<img class="card-img" src="${esc(img)}" alt="${esc(h.hostelName)}" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="card-img"></div>'}
+        <div class="card-body">
+          <span class="badge">${esc(formatLocation(h.location))}</span>
+          <h3>${esc(h.hostelName)}</h3>
+          <p>${esc(h.hostelDescription)}</p>
+          <div class="meta">${esc(h.address)}<br>${esc(h.totalRooms)} rooms</div>
+        </div>
+      </article>`;
+    }).join('');
+  } catch (err) {
+    console.error('Failed to load hostels:', err);
+    grid.innerHTML = '';
+    statusEl.className = 'status error';
+    statusEl.textContent = 'Could not load your hostels. Check that the server is running and try again.';
   }
+}
 
-  menuBtn.addEventListener('click', function () {
-    setMenu(!drawer.classList.contains('open'));
-  });
+/* ---------- Add hostel popup ---------- */
+const dialog = $('hostelDialog'), form = $('hostelForm');
+const preview = $('preview'), formError = $('formError'), saveBtn = $('saveHostel');
 
-  scrim.addEventListener('click', function () {
-    setMenu(false);
-  });
+function openDialog(){
+  form.reset();
+  clearErrors();
+  preview.hidden = true;
+  dialog.showModal();
+  $('hostelName').focus();
+}
+function closeDialog(){ dialog.close(); }
 
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') setMenu(false);
-  });
+$('openHostel').addEventListener('click', openDialog);
+$('closeHostel').addEventListener('click', closeDialog);
+$('cancelHostel').addEventListener('click', closeDialog);
+// Click on the dark area outside the popup closes it
+dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
 
-  /* Popup */
-  function openDialog() {
-    form.reset();
-    clearErrors();
-    dialog.showModal();
-    document.getElementById('hostelName').focus();
-  }
+// Photo preview
+$('hostelImage').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (preview.src.startsWith('blob:')) URL.revokeObjectURL(preview.src);
+  if (!file){ preview.hidden = true; return; }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
 
-  function closeDialog() {
-    dialog.close();
-  }
+function setError(name, message){
+  const field = form.elements[name].closest('.field');
+  field.classList.toggle('invalid', !!message);
+  form.querySelector(`.err[data-for="${name}"]`).textContent = message || '';
+}
+function clearErrors(){
+  ['hostelName','location','totalRooms','address','hostelDescription','paymentDetails','idNumber','hostelImage']
+    .forEach(n => setError(n, ''));
+  formError.textContent = '';
+}
 
-  document.getElementById('addHostelBtn').addEventListener('click', openDialog);
-  document.getElementById('addHostelEmpty').addEventListener('click', openDialog);
-  document.getElementById('closeDlg').addEventListener('click', closeDialog);
-  document.getElementById('cancelDlg').addEventListener('click', closeDialog);
+function validate(){
+  clearErrors();
+  let ok = true;
+  const need = (name, message) => { setError(name, message); ok = false; };
+  const v = n => form.elements[n].value.trim();
 
-  dialog.addEventListener('click', function (e) {
-    if (e.target === dialog) closeDialog();
-  });
+  if (!v('hostelName')) need('hostelName', 'Enter the hostel name.');
+  if (!v('location')) need('location', 'Choose a location.');
+  const rooms = Number(v('totalRooms'));
+  if (!Number.isInteger(rooms) || rooms < 1) need('totalRooms', 'Enter a whole number of 1 or more.');
+  if (!v('address')) need('address', 'Enter the address.');
+  if (!v('hostelDescription')) need('hostelDescription', 'Enter a short description.');
+  if (!v('paymentDetails')) need('paymentDetails', 'Enter how tenants should pay.');
+  if (!/^\d{6,12}$/.test(v('idNumber'))) need('idNumber', 'Enter the ID number using 6 to 12 digits.');
 
-  /* Validation */
-  function clearErrors() {
-    formMsg.hidden = true;
+  const file = form.elements.hostelImage.files[0];
+  if (!file) need('hostelImage', 'Choose a photo of the hostel.');
+  else if (!/^image\/(jpeg|png|webp)$/.test(file.type)) need('hostelImage', 'Use a JPG, PNG or WebP image.');
+  else if (file.size > MAX_IMAGE_MB * 1024 * 1024) need('hostelImage', `The photo must be under ${MAX_IMAGE_MB} MB.`);
 
-    form.querySelectorAll('.field').forEach(function (f) {
-      f.classList.remove('invalid');
-      f.querySelector('.err').textContent = '';
-    });
-  }
+  if (!ok) form.querySelector('.invalid input, .invalid select, .invalid textarea')?.focus();
+  return ok;
+}
 
-  function validate() {
-    var ok = true;
-
-    clearErrors();
-
-    form.querySelectorAll('input, textarea, select').forEach(function (el) {
-      var msg = '';
-      var value = el.value.trim();
-
-      if (el.type === 'file') {
-        var file = el.files[0];
-
-        if (!file) {
-          msg = 'Choose an image.';
-        } else if (file.type.indexOf('image/') !== 0) {
-          msg = 'Choose an image file (JPG, PNG or WebP).';
-        } else if (file.size > MAX_IMAGE_BYTES) {
-          msg = 'Image must be 2 MB or smaller.';
-        }
-      } else if (!value) {
-        msg = el.tagName === 'SELECT'
-          ? 'Choose a location.'
-          : 'This field is required.';
-      } else if (
-        el.name === 'totalRooms' &&
-        !(Number.isInteger(Number(value)) && Number(value) >= 1)
-      ) {
-        msg = 'Enter a whole number of 1 or more.';
-      }
-
-      if (msg) {
-        ok = false;
-
-        var field = el.closest('.field');
-
-        field.classList.add('invalid');
-        field.querySelector('.err').textContent = msg;
-      }
-    });
-
-    return ok;
-  }
-
-  /* Read the chosen image as a data URL (text) so it fits the JSON string field */
-  function readImage(file) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-
-      reader.onload = function () {
-        resolve(reader.result);
-      };
-
-      reader.onerror = function () {
-        reject(reader.error);
-      };
-
-      reader.readAsDataURL(file);
-    });
-  }
-
-  /* Build the JSON body */
-  function buildPayload() {
-    return readImage(form.hostelImage.files[0]).then(function (image) {
-      return {
-        hostelName: form.hostelName.value.trim(),
-        hostelImage: image,
-        address: form.address.value.trim(),
-        hostelDescription: form.hostelDescription.value.trim(),
-        paymentDetails: form.paymentDetails.value.trim(),
-        location: form.location.value,
-        idNumber: form.idNumber.value.trim()
-      };
-    });
-  }
-
-
-
-/* Submit */
-form.addEventListener('submit', function (e) {
+form.addEventListener('submit', async e => {
   e.preventDefault();
-
   if (!validate()) return;
-
-  var payload;
 
   saveBtn.disabled = true;
   saveBtn.textContent = 'Saving...';
+  formError.textContent = '';
 
-  // Retrieve the JWT token saved after login
-  var token = localStorage.getItem('jwtToken');
+  try {
+    // Sent as a multipart form so the backend can store the photo in S3.
+    const body = new FormData();
+    ['hostelName','address','hostelDescription','paymentDetails','location','totalRooms','idNumber']
+      .forEach(n => body.append(n, form.elements[n].value.trim()));
+    body.append('hostelImage', form.elements.hostelImage.files[0]);
 
-  // Ensure the user is authenticated
- if (!token) {
-  // No token available: redirect to login
-  window.location.replace('/HTML/login.html');
-  return;
-}
+    const res = await fetch(ADD_HOSTEL_API, { method: 'POST', headers: authHeader, body });
+    if (res.status === 401 || res.status === 403) return sessionExpired();
 
-  buildPayload()
-    .then(function (data) {
-      payload = data;
-
-      return fetch(API_URL, {
-        method: 'POST',
-
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-
-        credentials: 'same-origin',
-
-        body: JSON.stringify(payload)
-      });
-    })
-    .then(function (response) {
-
-      // Read the actual response returned by the backend
-      return response.text().then(function (text) {
-        var data;
-
-        try {
-          data = text ? JSON.parse(text) : null;
-        } catch (error) {
-          data = text;
-        }
-
-        // Return the backend response and HTTP status
-        var result = {
-          ok: response.ok,
-          status: response.status,
-          data: data
-        };
-
-        // Log the actual backend response
-        console.log('Backend response:', result);
-
-        // Display backend errors when the request fails
-        if (!response.ok) {
-          var message = '';
-
-          if (data && typeof data === 'object') {
-            message =
-              data.message ||
-              data.error ||
-              data.detail ||
-              data.title ||
-              '';
-          } else if (typeof data === 'string') {
-            message = data;
-          }
-
-          throw new Error(
-            message || 'Request failed with status ' + response.status
-          );
-        }
-
-        // Return the actual backend response
-        return result;
-      });
-    })
-    .then(function (result) {
-
-      // Actual response body returned by the backend
-      var hostel = result.data;
-
-      console.log('Hostel saved successfully:', hostel);
-
-      // Display the response to other JavaScript code if needed
-      window.lastHostelResponse = result;
-
-      // Close the dialog and render the returned hostel
-      closeDialog();
-
-      if (hostel && typeof hostel === 'object') {
-        addCard(hostel);
-      }
-
-      // Return the backend response
-      return result;
-    })
-    .catch(function (error) {
-      console.error('Error saving hostel:', error);
-
-      formMsg.textContent =
-        error.message ||
-        'Could not save the hostel. Check your connection and try again.';
-
-      formMsg.hidden = false;
-    })
-    .then(function () {
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'Save hostel';
-    });
-});
-   
-
-  /* Render a hostel card (use this for saved and loaded hostels) */
-  function addCard(h) {
-    var empty = document.getElementById('emptyState');
-
-    if (empty) empty.remove();
-
-    var card = document.createElement('article');
-    card.className = 'card';
-
-    if (h.hostelImage) {
-      var img = document.createElement('img');
-
-      img.src = h.hostelImage;
-      img.alt = '';
-      img.loading = 'lazy';
-
-      card.appendChild(img);
+    if (!res.ok){
+      const data = await res.json().catch(() => ({}));
+      formError.textContent = data.message || 'The hostel could not be saved. Check the details and try again.';
+      return;
     }
 
-    var body = document.createElement('div');
-    body.className = 'card-body';
-
-    var title = document.createElement('h2');
-    title.textContent = h.hostelName || 'Untitled hostel';
-
-    var sub = document.createElement('p');
-
-    var place = LOCATION_LABELS[h.location] || h.location || '';
-    var rooms = h.totalRooms ? h.totalRooms + ' rooms' : '';
-
-    sub.textContent = [place, rooms].filter(Boolean).join(', ');
-
-    body.append(title, sub);
-    card.appendChild(body);
-
-    list.appendChild(card);
+    closeDialog();
+    toast('Hostel added successfully.');
+    loadHostels();
+  } catch (err) {
+    console.error('Failed to add hostel:', err);
+    formError.textContent = 'Could not reach the server. Check your connection and try again.';
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save hostel';
   }
+});
 
-})();
+loadHostels();

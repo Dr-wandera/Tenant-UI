@@ -22,6 +22,29 @@ let rooms = [];
 const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="270"><rect width="100%" height="100%" fill="#1f2937"/><text x="50%" y="50%" fill="#6b7280" font-family="sans-serif" font-size="16" text-anchor="middle">No image</text></svg>');
 
+/* ================= NEW: token handling ================= */
+
+// Sends the visitor to the login page and brings them back to this room page afterwards.
+function redirectToLogin(){
+  localStorage.removeItem('token');
+  location.replace(`${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname + location.search)}`);
+}
+
+// Returns the token if it exists and has not expired, otherwise null.
+function getValidToken(){
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (payload.exp && payload.exp * 1000 < Date.now()) return null;   // token has expired
+  } catch {
+    return null;                                                        // not a valid token
+  }
+  return token;
+}
+
+/* ======================================================== */
+
 function escapeHtml(s){
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -104,10 +127,27 @@ function applyFilters(){
 }
 
 async function fetchAllRooms(){
+  // NEW: the rooms endpoint needs the token, so check it before every load
+  const token = getValidToken();
+  if (!token){
+    redirectToLogin();
+    throw new Error('Login required');
+  }
+
   const all = [];
   for (let page = 0; page < 200; page++){
     const url = `${ROOMS_API}?hostelId=${encodeURIComponent(hostelId)}&page=${page}&size=${PAGE_SIZE}`;
-    const res = await fetch(url);
+
+    // NEW: the token is sent with the request
+    const res = await fetch(url, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    // NEW: the server rejected the token (expired or invalid) -> back to login
+    if (res.status === 401 || res.status === 403){
+      redirectToLogin();
+      throw new Error('Session expired');
+    }
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
 
@@ -142,11 +182,11 @@ grid.addEventListener('click', async e => {
   if (!btn) return;
 
   const roomId = btn.dataset.roomId;
-  const token = localStorage.getItem('token');
+  const token = getValidToken();                 // UPDATED: also rejects an expired token
 
-  // Not logged in -> open the login page, then come back to this room page
+  // Not logged in, or token expired -> open the login page, then come back to this room page
   if (!token){
-    location.href = `${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname + location.search)}`;
+    redirectToLogin();
     return;
   }
 
@@ -161,8 +201,7 @@ grid.addEventListener('click', async e => {
     });
 
     if (res.status === 401 || res.status === 403){       // token expired or rejected
-      localStorage.removeItem('token');
-      location.href = `${LOGIN_PAGE}?returnUrl=${encodeURIComponent(location.pathname + location.search)}`;
+      redirectToLogin();
       return;
     }
     if (!res.ok) throw new Error(res.status);
@@ -190,6 +229,7 @@ async function loadRooms(){
     renderSummary();
     applyFilters();
   }catch(err){
+    if (err.message === 'Login required' || err.message === 'Session expired') return;   // NEW: already redirecting
     console.error('Failed to load rooms:', err);
     grid.innerHTML = '';
     statusEl.className = 'status error';

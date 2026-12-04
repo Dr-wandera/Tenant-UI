@@ -226,3 +226,44 @@ main{flex:1}
   .contact-hero{height:200px}
   .contact-hero h1{font-size:1.7rem}
 }
+
+
+
+/* ===== Profile menu (right of header) ===== */
+.header-inner{position:relative;gap:18px;justify-content:flex-start}
+.header-inner .logo{margin-right:auto}       /* pushes the menu links and the profile to the right */
+
+.profile{position:relative;flex-shrink:0}
+.profile-trigger{display:flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;padding:4px;color:#fff;border-radius:50%}
+.profile-trigger:hover .avatar{box-shadow:0 0 0 3px rgba(243,201,74,.35)}
+.profile-login{color:var(--gold-light);font-weight:600;font-size:.81rem;border:1px solid var(--gold);border-radius:999px;padding:5px 14px;white-space:nowrap}
+.profile-login:hover{background:rgba(201,151,43,.15)}
+
+.avatar{
+  width:31px;height:31px;border-radius:50%;flex-shrink:0;
+  background:var(--gold) center / cover no-repeat;color:#fff;font-weight:700;font-size:.7rem;
+  display:flex;align-items:center;justify-content:center;border:2px solid var(--gold-light);
+}
+.avatar-lg{width:50px;height:50px;font-size:1rem}
+
+.profile-drawer{
+  position:absolute;right:0;top:calc(100% + 13px);z-index:50;width:261px;
+  background:#fff;color:var(--text);border:1px solid var(--gold);border-radius:13px;
+  box-shadow:0 14px 34px rgba(0,0,0,.25);padding:16px;
+}
+.profile-drawer[hidden]{display:none}
+.pd-head{display:flex;align-items:center;gap:13px;padding-bottom:13px;border-bottom:1px solid #e5e7eb}
+.pd-name{font-weight:700;font-size:.9rem}
+.pd-role{font-size:.68rem;font-weight:600;color:var(--gold);letter-spacing:.05em}
+.pd-list{list-style:none;margin:13px 0}
+.pd-list li{display:flex;flex-direction:column;margin-bottom:9px;font-size:.79rem;word-break:break-word}
+.pd-list span{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pd-link{display:block;text-align:center;padding:8px;border-radius:8px;background:var(--green);color:var(--gold-light);font-weight:600;font-size:.79rem;margin-bottom:7px}
+.pd-link[hidden]{display:none}
+.pd-logout{width:100%;padding:8px;border-radius:8px;border:1px solid #b91c1c;background:#fff;color:#b91c1c;font:inherit;font-weight:600;font-size:.79rem;cursor:pointer}
+.pd-logout:hover{background:#fef2f2}
+
+@media(max-width:768px){
+  .profile-drawer{width:min(261px,86vw)}
+  .nav-toggle{margin-left:auto}
+}
